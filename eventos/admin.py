@@ -1,6 +1,7 @@
 from django.contrib import admin
 
-from eventos.models import Evento, TipoIngresso, Comprador, Pedido, Ingresso
+from eventos.models import Comprador, Evento, Ingresso, Pedido, TipoIngresso
+
 
 class TipoIngressoInline(admin.StackedInline):
     model = TipoIngresso

@@ -1,7 +1,9 @@
-from django.shortcuts import render, redirect
-from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import login, logout
+from django.contrib.auth.forms import AuthenticationForm
+from django.shortcuts import redirect, render
+
 from .forms import CadastroForm
+
 
 def cadastro_view(request):
     if request.user.is_authenticated:

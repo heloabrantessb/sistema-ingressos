@@ -1,8 +1,7 @@
-from django.contrib.auth.decorators import login_required
-from django.db.models import Min
-from django.http import HttpResponse
-from django.shortcuts import get_object_or_404, render, redirect
-from .models import Evento, Ingresso, TipoIngresso
+from django.shortcuts import redirect, render
+
+from .models import Evento, TipoIngresso
+
 
 def home(request):
     return redirect('index')

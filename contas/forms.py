@@ -1,8 +1,10 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
-from django.db import transaction
 from django.contrib.auth.models import User
+from django.db import transaction
+
 from .models import Comprador
+
 
 class CadastroForm(UserCreationForm):
     nome_completo = forms.CharField(required=True)
