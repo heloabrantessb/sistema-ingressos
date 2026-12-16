@@ -1,19 +1,21 @@
 {% extends 'base.html' %}
 
+{% block title %}Criar conta — Ticketfy{% endblock %}
+
 {% block content %}
-<div class="container mt-5" style="max-width: 500px;">
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <h3 class="card-title text-center mb-4">Criar Conta</h3>
-            <form method="post">
-                {% csrf_token %}
-                {{ form.as_p }}
-                <button type="submit" class="btn btn-primary w-100 mt-3">Cadastrar</button>
-            </form>
-            <p class="mt-3 text-center mb-0">
-                Já tem uma conta? <a href="{% url 'login' %}">Entrar</a>
-            </p>
+<section class="auth container">
+    <div class="auth-cartao">
+        <div class="cartaz cartaz-2">
+            <p class="rotulo" style="color: inherit; font-weight: 700; letter-spacing: 2px">Seu primeiro ingresso começa aqui</p>
+            <h1>Criar conta</h1>
         </div>
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-escuro btn-grande btn-bloco">Cadastrar</button>
+        </form>
+        <div class="picote" aria-hidden="true"></div>
+        <p class="auth-rodape" style="padding-top: 20px">Já tem uma conta? <a href="{% url 'login' %}">Entrar</a></p>
     </div>
-</div>
+</section>
 {% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Meus ingressos — Ticketfy{% endblock %}
+
+{% block content %}
+<section class="secao container pagina-estreita">
+    <div class="secao-topo">
+        <div>
+            <p class="rotulo">Sua carteira</p>
+            <h1 class="titulo-pagina">Meus ingressos</h1>
+        </div>
+        <nav class="alternador" aria-label="Período">
+            <a href="{% url 'meus_ingressos' %}" {% if not anteriores %}aria-current="page"{% endif %}>Próximos · {{ total_proximos }}</a>
+            <a href="{% url 'meus_ingressos' %}?periodo=anteriores" {% if anteriores %}aria-current="page"{% endif %}>Anteriores · {{ total_anteriores }}</a>
+        </nav>
+    </div>
+
+    <div class="lista-vales">
+        {% for ingresso in ingressos %}
+        {% with evento=ingresso.pedido.evento %}
+        <article class="vale">
+            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#15161B" stroke-width="2"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"></path></svg>
+            <div class="vale-corpo">
+                <div class="cartaz {% cycle 'cartaz-1' 'cartaz-2' 'cartaz-5' 'cartaz-4' %}">
+                    <span class="rotulo">{{ evento.data_evento|date:"d/m · H:i" }}</span>
+                    <span class="cartaz-nome">{{ evento.titulo }}</span>
+                </div>
+                <div class="vale-info">
+                    <p class="rotulo">Vale 1 entrada · {{ ingresso.tipo_ingresso.nome }}</p>
+                    <h2>{{ evento.titulo }}</h2>
+                    <p class="data">{{ evento.data_evento|date:"d/m/Y · H:i" }}</p>
+                    <p class="local">{{ evento.local }}</p>
+                    <div class="meta">
+                        <span><span>Titular</span> <strong>{{ comprador.nome_completo }}</strong></span>
+                        <span><span>Pedido</span> <strong class="mono">#{{ ingresso.pedido.id|stringformat:"04d" }}</strong></span>
+                    </div>
+                </div>
+                <div class="vale-canhoto">
+                    <p class="rotulo">Código de validação</p>
+                    <p class="codigo">{{ ingresso.codigo_validacao|upper }}</p>
+                    <span class="carimbo carimbo-pago">Pago</span>
+                </div>
+            </div>
+        </article>
+        {% endwith %}
+        {% empty %}
+        <div class="vazio">
+            {% if anteriores %}
+            <h3>Nenhum ingresso de eventos anteriores</h3>
+            <p>Os ingressos de eventos que já aconteceram aparecem aqui.</p>
+            {% elif comprador is None %}
+            <h3>Sua conta não tem perfil de comprador</h3>
+            <p>Crie uma conta de comprador para comprar e guardar ingressos.</p>
+            {% else %}
+            <h3>Você ainda não tem ingressos</h3>
+            <p>Quando comprar, seus ingressos aparecem aqui.</p>
+            {% endif %}
+            <a href="{% url 'index' %}" class="btn btn-escuro">Ver eventos</a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="nota-tracejada">
+        <p>Apresente o código na entrada do evento, no celular ou impresso, junto com um documento com foto. Cada vale serve para uma pessoa.</p>
+        <a href="{% url 'index' %}" class="btn btn-contorno">Explorar eventos</a>
+    </div>
+</section>
+{% endblock %}

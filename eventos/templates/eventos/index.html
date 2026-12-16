@@ -1,81 +1,98 @@
 {% extends 'base.html' %}
 
-{% block title %}Vitrine de Eventos - Ticketfy{% endblock %}
+{% block title %}Eventos — Ticketfy{% endblock %}
+
+{% block hero %}
+<section class="hero">
+    <div class="container">
+        <div class="hero-texto">
+            <p class="eyebrow">Próximos eventos</p>
+            <h1>O que você vai <em>viver</em> nos próximos meses?</h1>
+            <p>Shows, humor, música e muito mais. Escolha o evento, garanta seu lugar e receba o ingresso na hora.</p>
+        </div>
+
+        {% with destaque=eventos.0 %}
+        {% if destaque %}
+        <article class="ingresso-destaque" aria-label="Evento em destaque">
+            <div class="corpo">
+                <p class="rotulo">Em destaque</p>
+                <p class="nome">{{ destaque.titulo }}</p>
+                <p style="margin: 0; color: #4A4B55">{{ destaque.local }}</p>
+                <div class="rodape">
+                    <div>
+                        <p class="rotulo">Quando</p>
+                        <p class="mono" style="margin: 0; font-size: 18px; font-weight: 700">{{ destaque.data_evento|date:"d/m/Y · H:i" }}</p>
+                    </div>
+                    <a href="{% url 'detalhe_evento' destaque.id %}" class="btn btn-escuro btn-grande">Ver ingressos</a>
+                </div>
+            </div>
+            <div class="canhoto"><span>ENTRADA · Nº {{ destaque.id|stringformat:"04d" }}</span></div>
+        </article>
+        {% endif %}
+        {% endwith %}
+    </div>
+</section>
+{% endblock %}
 
 {% block content %}
-<div class="row mb-4 align-items-center">
-    <div class="col-md-8">
-        <h1 class="fw-bold text-dark">Próximos Eventos</h1>
-        <p class="text-muted">Garanta seu ingresso antecipadamente antes que esgote!</p>
+<section class="secao container">
+    <div class="secao-topo">
+        <h2>Agenda</h2>
+        <p class="rotulo">{{ eventos|length }} evento{{ eventos|length|pluralize }}</p>
     </div>
-</div>
 
-<div class="row g-4">
-    {% for evento in eventos%}
-    <div class="col-12 col-md-6 col-lg-4">
-        <div class="card h-100 shadow-sm border-0 rounded-3 overflow-hidden">
-
-            <!-- Imagem de Capa do Evento -->
-            {% if evento.imagem %}
-            <img src="{{ evento.imagem.url }}" class="card-img-top" alt="{{ evento.titulo }}"
-                style="height: 200px; object-fit: cover;">
+    <div class="grade-eventos">
+        {% for evento in eventos %}
+        {% with minimo=evento.valor_minimo disponiveis=evento.ingressos_disponiveis %}
+        <article class="card-evento">
+            {% if evento.status != 'publicado' or minimo is None or disponiveis == 0 %}
+            <div class="cartaz cartaz-apagado">
             {% else %}
-            <div class="bg-secondary text-white d-flex align-items-center justify-content-center"
-                style="height: 200px;">
-                <i class="bi bi-image fs-1 text-light opacity-50"></i>
-            </div>
+            <div class="cartaz {% cycle 'cartaz-1' 'cartaz-2' 'cartaz-3' 'cartaz-4' 'cartaz-5' %}">
             {% endif %}
-
-            <div class="card-body d-flex flex-column">
-                <!-- Título -->
-                <h5 class="card-title fw-bold text-dark mb-2">{{ evento.titulo }}</h5>
-
-                <!-- Data e Horário -->
-                <p class="card-text text-muted small mb-2">
-                    <i class="bi bi-calendar3 me-1 text-primary"></i>
-                    {{ evento.data_evento|date:"d/m/Y \à\s H:i" }}
-                </p>
-
-                <!-- Descrição Curta -->
-                <p class="card-text text-secondary small flex-grow-1">
-                    {{ evento.descricao|truncatewords:20 }}
-                </p>
-
-                <hr class="text-muted opacity-25">
-
-                <!-- Informações de Preço e Estoque -->
-                <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="rotulo">{{ evento.data_evento|date:"d/m · H:i" }}</span>
+                <span class="cartaz-nome">{{ evento.titulo }}</span>
+                {% if evento.status != 'publicado' %}
+                <span class="carimbo">{{ evento.get_status_display }}</span>
+                {% elif minimo is None %}
+                <span class="carimbo">Em breve</span>
+                {% elif disponiveis == 0 %}
+                <span class="carimbo">Esgotado</span>
+                {% endif %}
+            </div>
+            <div class="picote" aria-hidden="true"></div>
+            <div class="info">
+                <p class="data">{{ evento.data_evento|date:"d/m/Y · H:i" }}</p>
+                <h3>{{ evento.titulo }}</h3>
+                <p class="local">{{ evento.local }}</p>
+                <div class="preco-linha">
                     <div>
-                        <span class="d-block small text-muted">A partir de</span>
-                        <span class="fs-5 fw-bold text-success">R$ {{ evento.valor_minimo|floatformat:2 }}</span>
-                    </div>
-                    <div>
-                        {% if evento.estoque > 0 %}
-                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
-                            <i class="bi bi-x-circle-fill me-1"></i>Esgotado
-                        </span>
+                        {% if minimo is None %}
+                        <p class="preco-rotulo">Ingressos</p>
+                        <p class="preco-valor">Em breve</p>
+                        {% else %}
+                        <p class="preco-rotulo">A partir de</p>
+                        <p class="preco-valor">R$ {{ minimo|floatformat:2 }}</p>
                         {% endif %}
                     </div>
+                    <a href="{% url 'detalhe_evento' evento.id %}" class="btn btn-escuro">
+                        {% if evento.status == 'publicado' and disponiveis > 0 %}Ver ingressos{% else %}Detalhes{% endif %}
+                    </a>
                 </div>
-
-                <a href="{% url 'detalhe_evento' evento.id %}" class="btn btn-primary w-100 fw-semibold">
-                    Conferir detalhes <i class="bi bi-arrow-right ms-1"></i>
-                </a>
             </div>
+        </article>
+        {% endwith %}
+        {% empty %}
+        <div class="vazio">
+            <h3>Nenhum evento disponível no momento</h3>
+            {% if user.is_staff %}
+            <p>Cadastre um evento pelo painel administrativo.</p>
+            <a href="{% url 'admin:eventos_evento_add' %}" class="btn btn-escuro">Cadastrar evento</a>
+            {% else %}
+            <p>Volte em breve para conferir a agenda.</p>
+            {% endif %}
         </div>
+        {% endfor %}
     </div>
-    {% empty %}
-    <!-- Mensagem para quando não houver eventos cadastrados -->
-    <div class="col-12">
-        <div class="text-center py-5 bg-white rounded-3 shadow-sm border">
-            <i class="bi bi-calendar-x fs-1 text-muted"></i>
-            <h4 class="mt-3 text-secondary">Nenhum evento disponível no momento</h4>
-            <p class="text-muted">Acesse o painel administrativo para cadastrar novos eventos.</p>
-            <a href="/admin/" target="_blank" class="btn btn-outline-primary mt-2">
-                <i class="bi bi-plus-circle me-1"></i> Cadastrar Evento
-            </a>
-        </div>
-    </div>
-    {% endfor %}
-</div>
+</section>
 {% endblock %}

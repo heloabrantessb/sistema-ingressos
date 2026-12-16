@@ -1,111 +1,72 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Ticketfy - Eventos & Ingressos{% endblock %}</title>
+    <title>{% block title %}Ticketfy — Eventos e ingressos{% endblock %}</title>
 
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Ícones do Bootstrap -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-
-    <style>
-        body {
-            background-color: #f8f9fa;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        main {
-            flex: 1;
-        }
-        .navbar-brand {
-            font-weight: 700;
-            letter-spacing: -0.5px;
-        }
-        .footer {
-            background-color: #ffffff;
-            border-top: 1px solid #dee2e6;
-        }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap">
+    <link rel="stylesheet" href="{% static 'css/ticketfy.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+<header class="site-header">
     <div class="container">
-        <!-- Logo / Nome da Aplicação -->
-        <a class="navbar-brand fw-bold" href="{% url 'index' %}">
-            🎟️ Ticketfy
+        <a class="logo" href="{% url 'index' %}">
+            <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M4 9a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3v3a4 4 0 0 0 0 8v3a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-3a4 4 0 0 0 0-8z" fill="#FF6A2B"></path>
+                <path d="M20 8v16" stroke="#15161B" stroke-width="2" stroke-dasharray="2 3"></path>
+            </svg>
+            <span>ticketfy</span>
         </a>
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+        <nav class="nav-principal" aria-label="Principal">
+            {% with rota=request.resolver_match.url_name %}
+            <a href="{% url 'index' %}" {% if rota == 'index' or rota == 'detalhe_evento' %}aria-current="page"{% endif %}>Eventos</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'meus_ingressos' %}" {% if rota == 'meus_ingressos' %}aria-current="page"{% endif %}>Meus ingressos</a>
+            {% endif %}
+            {% endwith %}
+        </nav>
 
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <!-- Links do lado esquerdo -->
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'index' %}">
-                        <i class="bi bi-calendar-event"></i> Eventos
-                    </a>
-                </li>
-            </ul>
-
-            <!-- Links do lado direito (Autenticação / Conta) -->
-            <div class="d-flex align-items-center gap-2">
-                {% if user.is_authenticated %}
-                    <span class="navbar-text text-white me-2">
-                        Olá, <strong>{{ user.comprador.nome_completo|default:user.username }}</strong>
-                    </span>
-                    
-                    <a href="{% url 'logout' %}" class="btn btn-danger btn-sm">
-                        Sair
-                    </a>
-                {% else %}
-                    <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm">
-                        Entrar
-                    </a>
-                    <a href="{% url 'cadastrar' %}" class="btn btn-primary btn-sm">
-                        Cadastre-se
-                    </a>
-                {% endif %}
-
+        <div class="nav-conta">
+            {% if user.is_authenticated %}
+                <span>Olá, <strong>{{ user.comprador.nome_completo|default:user.username }}</strong></span>
                 {% if user.is_staff %}
-                    <a href="/admin/" class="btn btn-outline-warning btn-sm ms-2" target="_blank">
-                        Painel Admin    
-                    </a>
+                <a href="{% url 'admin:index' %}" class="btn btn-contorno-claro">Painel admin</a>
                 {% endif %}
-            </div>
+                <a href="{% url 'logout' %}" class="btn btn-contorno-claro">Sair</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-contorno-claro">Entrar</a>
+                <a href="{% url 'cadastrar' %}" class="btn btn-destaque">Criar conta</a>
+            {% endif %}
         </div>
     </div>
-</nav>
+</header>
 
-    <div class="container mt-3">
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            {% endfor %}
-        {% endif %}
+{% if messages %}
+<div class="container mensagens" role="status">
+    {% for message in messages %}
+    <div class="mensagem {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<main class="site-main">
+    {% block hero %}{% endblock %}
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <span>&copy; {% now "Y" %} Ticketfy — ingressos para eventos</span>
+        <span class="mono">Ingresso nominal com código de validação</span>
     </div>
+</footer>
 
-    <main class="container my-4">
-        {% block content %}
-        {% endblock %}
-    </main>
-
-    <footer class="footer py-3 text-center text-muted mt-auto">
-        <div class="container">
-            <small>&copy; {% now "Y" %} Ticketfy — Sistema de Ingressos & Eventos (MVP)</small>
-        </div>
-    </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    {% block extra_js %}{% endblock %}
+{% block extra_js %}{% endblock %}
 </body>
 </html>
